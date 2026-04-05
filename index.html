@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareConnect API Documentation</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue: #2563eb;
+  --blue-light: #eff6ff;
+  --blue-dark: #1e40af;
+  --green: #16a34a;
+  --green-bg: #f0fdf4;
+  --orange: #ea580c;
+  --orange-bg: #fff7ed;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --sidebar-w: 280px;
+  --content-max: 900px;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--gray-800);
+  background: var(--gray-50);
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: #fff;
+  border-right: 1px solid var(--gray-200);
+  overflow-y: auto;
+  z-index: 100;
+  padding: 0 0 24px;
+  scrollbar-width: thin;
+}
+.sidebar::-webkit-scrollbar { width: 5px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 4px; }
+
+.sidebar-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--gray-200);
+  position: sticky; top: 0; background: #fff; z-index: 2;
+}
+.sidebar-header h1 {
+  font-size: 18px; font-weight: 700; color: var(--blue);
+}
+.sidebar-header p {
+  font-size: 12px; color: var(--gray-500); margin-top: 2px;
+}
+
+.sidebar nav { padding: 12px 0; }
+
+.sidebar details { border-bottom: 1px solid var(--gray-100); }
+.sidebar details[open] > summary { color: var(--blue); font-weight: 600; }
+
+.sidebar summary {
+  display: block; padding: 10px 20px;
+  font-size: 13px; font-weight: 600; color: var(--gray-700);
+  cursor: pointer; list-style: none; user-select: none;
+  transition: background .15s;
+}
+.sidebar summary:hover { background: var(--gray-50); }
+.sidebar summary::-webkit-details-marker { display: none; }
+.sidebar summary::before {
+  content: '\25B8'; display: inline-block; margin-right: 8px;
+  transition: transform .2s; font-size: 11px;
+}
+details[open] > summary::before { transform: rotate(90deg); }
+
+.sidebar .nav-links { padding: 0 0 8px; }
+.sidebar .nav-links a {
+  display: block; padding: 5px 20px 5px 36px;
+  font-size: 13px; color: var(--gray-500);
+  text-decoration: none; transition: all .15s;
+}
+.sidebar .nav-links a:hover,
+.sidebar .nav-links a.active {
+  color: var(--blue); background: var(--blue-light);
+}
+
+/* ── Mobile toggle ── */
+.menu-toggle {
+  display: none; position: fixed; top: 12px; left: 12px;
+  z-index: 200; background: var(--blue); color: #fff;
+  border: none; border-radius: 6px; padding: 8px 12px;
+  font-size: 18px; cursor: pointer; box-shadow: var(--shadow-md);
+}
+.sidebar-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.4); z-index: 99;
+}
+
+/* ── Main content ── */
+.main {
+  margin-left: var(--sidebar-w);
+  padding: 40px 40px 80px;
+}
+.content { max-width: var(--content-max); margin: 0 auto; }
+
+/* ── Hero ── */
+.hero {
+  background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+  color: #fff; border-radius: var(--radius);
+  padding: 48px 40px; margin-bottom: 48px;
+}
+.hero h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+.hero p { font-size: 16px; opacity: .85; max-width: 600px; }
+
+/* ── Sections ── */
+.section { margin-bottom: 56px; scroll-margin-top: 24px; }
+.section-title {
+  font-size: 24px; font-weight: 700; color: var(--blue);
+  border-bottom: 3px solid var(--blue);
+  padding-bottom: 8px; margin-bottom: 24px;
+}
+.subsection { margin-bottom: 32px; scroll-margin-top: 24px; }
+.subsection h3 {
+  font-size: 18px; font-weight: 600; color: var(--gray-800);
+  margin-bottom: 12px;
+}
+.subsection p, .subsection ul { margin-bottom: 12px; }
+.subsection ul { padding-left: 20px; }
+.subsection li { margin-bottom: 4px; }
+
+/* ── Endpoint card ── */
+.endpoint {
+  background: #fff; border: 1px solid var(--gray-200);
+  border-radius: var(--radius); margin-bottom: 16px;
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.endpoint-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px; border-bottom: 1px solid var(--gray-100);
+  flex-wrap: wrap;
+}
+.method {
+  display: inline-block; padding: 3px 10px;
+  border-radius: 4px; font-size: 12px; font-weight: 700;
+  font-family: 'SF Mono', 'Cascadia Code', Consolas, monospace;
+  letter-spacing: .5px; min-width: 56px; text-align: center;
+}
+.method-get    { background: var(--green-bg); color: var(--green); }
+.method-post   { background: var(--blue-light); color: var(--blue); }
+.method-put    { background: var(--orange-bg); color: var(--orange); }
+.method-delete { background: var(--red-bg); color: var(--red); }
+
+.endpoint-path {
+  font-family: 'SF Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 14px; font-weight: 600; color: var(--gray-800);
+}
+.endpoint-desc {
+  font-size: 13px; color: var(--gray-500); margin-left: auto;
+}
+.endpoint-body { padding: 16px 20px; }
+.endpoint-body p { margin-bottom: 8px; font-size: 14px; }
+
+.badge-auth {
+  display: inline-block; padding: 2px 8px;
+  font-size: 11px; font-weight: 600; border-radius: 4px;
+  background: #fef3c7; color: #92400e;
+}
+
+/* ── Code blocks ── */
+pre {
+  background: #f5f7f9; border: 1px solid var(--gray-200);
+  border-radius: 6px; padding: 16px 20px;
+  overflow-x: auto; font-size: 13px; line-height: 1.5;
+  font-family: 'SF Mono', 'Cascadia Code', Consolas, monospace;
+  margin-bottom: 16px;
+}
+code {
+  font-family: 'SF Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+}
+.inline-code {
+  background: var(--gray-100); padding: 2px 6px;
+  border-radius: 4px; font-size: 13px;
+}
+/* Syntax highlighting */
+.kw  { color: #8b5cf6; } /* keywords: true, false, null */
+.str { color: #059669; } /* strings */
+.num { color: #d97706; } /* numbers */
+.key { color: #2563eb; } /* JSON keys */
+.cmt { color: #9ca3af; font-style: italic; } /* comments */
+
+/* ── Tables ── */
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 14px; margin-bottom: 16px;
+}
+th {
+  text-align: left; padding: 10px 14px;
+  background: var(--gray-50); border-bottom: 2px solid var(--gray-200);
+  font-weight: 600; font-size: 13px; color: var(--gray-600);
+}
+td {
+  padding: 10px 14px; border-bottom: 1px solid var(--gray-100);
+  vertical-align: top;
+}
+td code { font-size: 12px; }
+
+/* ── Flow diagrams ── */
+.flow-diagram {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 0; padding: 24px 0; overflow-x: auto;
+}
+.flow-step {
+  display: flex; align-items: center; flex-shrink: 0;
+}
+.flow-box {
+  padding: 10px 18px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; text-align: center;
+  white-space: nowrap; border: 2px solid;
+  box-shadow: var(--shadow);
+}
+.flow-box.action   { background: var(--blue-light); border-color: var(--blue); color: var(--blue-dark); }
+.flow-box.success  { background: var(--green-bg); border-color: var(--green); color: #15803d; }
+.flow-box.pending  { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+.flow-box.system   { background: var(--gray-100); border-color: var(--gray-400); color: var(--gray-600); }
+.flow-box.error    { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+
+.flow-arrow {
+  width: 36px; height: 2px; background: var(--gray-400);
+  position: relative; flex-shrink: 0;
+}
+.flow-arrow::after {
+  content: ''; position: absolute; right: -1px; top: 50%;
+  transform: translateY(-50%);
+  border-left: 8px solid var(--gray-400);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+
+.flow-vertical {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0; padding: 24px 0;
+}
+.flow-vertical .flow-step {
+  flex-direction: column;
+}
+.flow-arrow-down {
+  width: 2px; height: 28px; background: var(--gray-400);
+  position: relative; flex-shrink: 0;
+}
+.flow-arrow-down::after {
+  content: ''; position: absolute; bottom: -1px; left: 50%;
+  transform: translateX(-50%);
+  border-top: 8px solid var(--gray-400);
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+}
+
+/* ── Info boxes ── */
+.info-box {
+  padding: 14px 18px; border-radius: 6px;
+  border-left: 4px solid; margin-bottom: 16px; font-size: 14px;
+}
+.info-box.note    { background: var(--blue-light); border-color: var(--blue); }
+.info-box.warning { background: #fffbeb; border-color: #f59e0b; }
+.info-box.tip     { background: var(--green-bg); border-color: var(--green); }
+.info-box strong  { display: block; margin-bottom: 4px; }
+
+/* ── Payment breakdown ── */
+.payment-breakdown {
+  background: #fff; border: 1px solid var(--gray-200);
+  border-radius: var(--radius); padding: 20px;
+  margin: 16px 0; box-shadow: var(--shadow);
+}
+.payment-breakdown h4 { margin-bottom: 12px; color: var(--gray-700); }
+.payment-row {
+  display: flex; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid var(--gray-100);
+  font-size: 14px;
+}
+.payment-row:last-child { border-bottom: none; }
+.payment-row.total {
+  font-weight: 700; border-top: 2px solid var(--gray-300);
+  padding-top: 12px; margin-top: 4px;
+}
+.payment-row .deduction { color: var(--red); }
+.payment-row .addition  { color: var(--green); }
+
+/* ── Scenario context ── */
+.scenario {
+  background: var(--blue-light);
+  border-left: 3px solid var(--blue);
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 14px;
+  color: var(--gray-700);
+  line-height: 1.5;
+}
+.scenario strong { color: var(--gray-900); }
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .sidebar { transform: translateX(-100%); transition: transform .3s; }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.open { display: block; }
+  .menu-toggle { display: block; }
+  .main { margin-left: 0; padding: 60px 20px 60px; }
+  .hero { padding: 32px 24px; }
+  .hero h1 { font-size: 24px; }
+  .endpoint-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .endpoint-desc { margin-left: 0; }
+  .flow-diagram { flex-direction: column; align-items: flex-start; }
+  .flow-arrow { width: 2px; height: 28px; }
+  .flow-arrow::after {
+    right: auto; left: 50%; top: auto; bottom: -1px;
+    transform: translateX(-50%);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 8px solid var(--gray-400);
+    border-bottom: none;
+  }
+  .flow-step { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- Mobile menu toggle -->
+<button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle navigation">&#9776;</button>
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h1>CareConnect API</h1>
+    <p>Frontend Developer Guide</p>
+  </div>
+  <nav>
+    <details open>
+      <summary>Getting Started</summary>
+      <div class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#base-url">Base URL &amp; Headers</a>
+        <a href="#error-handling">Error Handling</a>
+      </div>
+    </details>
+    <details>
+      <summary>1. Authentication</summary>
+      <div class="nav-links">
+        <a href="#auth">Overview</a>
+        <a href="#auth-register">Register</a>
+        <a href="#auth-otp">Verify OTP</a>
+        <a href="#auth-login">Login</a>
+        <a href="#auth-roles">Select Role</a>
+        <a href="#auth-tokens">Refresh Token</a>
+        <a href="#auth-password">Password Management</a>
+        <a href="#auth-flow">Auth Flow Diagram</a>
+      </div>
+    </details>
+    <details>
+      <summary>2. Profile Management</summary>
+      <div class="nav-links">
+        <a href="#profile">Endpoints</a>
+      </div>
+    </details>
+    <details>
+      <summary>3. Caregiver Profiles</summary>
+      <div class="nav-links">
+        <a href="#caregiver">Endpoints</a>
+      </div>
+    </details>
+    <details>
+      <summary>4. Family Profiles</summary>
+      <div class="nav-links">
+        <a href="#family">Endpoints</a>
+      </div>
+    </details>
+    <details>
+      <summary>5. Service Applications</summary>
+      <div class="nav-links">
+        <a href="#service-app">Overview</a>
+        <a href="#service-app-endpoints">Endpoints</a>
+      </div>
+    </details>
+    <details>
+      <summary>6. Service Requests</summary>
+      <div class="nav-links">
+        <a href="#service-req">Overview</a>
+        <a href="#service-req-endpoints">Endpoints</a>
+      </div>
+    </details>
+    <details>
+      <summary>7. Smart Matching</summary>
+      <div class="nav-links">
+        <a href="#search">Overview</a>
+        <a href="#search-endpoints">Endpoints</a>
+        <a href="#search-favorites">Favorites</a>
+      </div>
+    </details>
+    <details>
+      <summary>8. Caregiver Applications</summary>
+      <div class="nav-links">
+        <a href="#applications">Overview</a>
+        <a href="#applications-caregiver">Caregiver Side</a>
+        <a href="#applications-family">Family Side</a>
+        <a href="#applications-flow">Hiring Flow</a>
+      </div>
+    </details>
+    <details>
+      <summary>9. Subscriptions</summary>
+      <div class="nav-links">
+        <a href="#subscriptions">Overview</a>
+        <a href="#subscriptions-endpoints">Endpoints</a>
+        <a href="#subscriptions-flow">Sub Flow</a>
+      </div>
+    </details>
+    <details>
+      <summary>10. Messaging</summary>
+      <div class="nav-links">
+        <a href="#messaging">Overview</a>
+        <a href="#messaging-endpoints">Endpoints</a>
+      </div>
+    </details>
+    <details>
+      <summary>11. Engagements</summary>
+      <div class="nav-links">
+        <a href="#engagements">Overview</a>
+        <a href="#engagements-endpoints">Endpoints</a>
+        <a href="#engagements-flow">Engagement Flow</a>
+      </div>
+    </details>
+    <details>
+      <summary>12. Payments</summary>
+      <div class="nav-links">
+        <a href="#payments">Overview</a>
+        <a href="#payments-endpoints">Endpoints</a>
+        <a href="#payments-breakdown">Breakdown</a>
+        <a href="#payments-flow">Payment Flow</a>
+      </div>
+    </details>
+    <details>
+      <summary>13. Ratings &amp; Reviews</summary>
+      <div class="nav-links">
+        <a href="#ratings">Overview</a>
+        <a href="#ratings-endpoints">Endpoints</a>
+        <a href="#ratings-flow">Rating Flow</a>
+      </div>
+    </details>
+    <details>
+      <summary>14. Verification</summary>
+      <div class="nav-links">
+        <a href="#verification">Endpoints</a>
+      </div>
+    </details>
+    <details>
+      <summary>15. Reference Data</summary>
+      <div class="nav-links">
+        <a href="#reference">Endpoints</a>
+      </div>
+    </details>
+    <details>
+      <summary>16. Paystack Callback</summary>
+      <div class="nav-links">
+        <a href="#paystack-callback">Implementation</a>
+      </div>
+    </details>
+  </nav>
+</aside>
+
+<!-- Main Content -->
+<main class="main">
+<div class="content">
+
+<!-- Hero -->
+<div class="hero" id="overview">
+  <h1>CareConnect Platform API</h1>
+  <p>Complete frontend integration guide for the GhanaAuPair caregiving platform. Covers authentication, profiles, service matching, hiring, payments, messaging, and more.</p>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- GETTING STARTED -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="base-url">
+  <h2 class="section-title">Getting Started</h2>
+
+  <div class="subsection">
+    <h3>Base URL</h3>
+    <pre><span class="str">https://your-api-domain.com/api</span></pre>
+    <p>All endpoints below are relative to this base. For example, <code class="inline-code">/api/auth/login</code>.</p>
+  </div>
+
+  <div class="subsection">
+    <h3>Common Headers</h3>
+    <pre><span class="key">"Content-Type"</span>: <span class="str">"application/json"</span>
+<span class="key">"Authorization"</span>: <span class="str">"Bearer &lt;jwt_token&gt;"</span>  <span class="cmt">// for authenticated endpoints</span></pre>
+  </div>
+
+  <div class="subsection">
+    <h3>Pagination</h3>
+    <p>List endpoints accept query parameters for pagination:</p>
+    <pre><span class="cmt">// Query parameters</span>
+?pageNumber=<span class="num">1</span>&amp;pageSize=<span class="num">10</span></pre>
+    <p>Paginated responses include metadata:</p>
+    <pre>{
+  <span class="key">"items"</span>: [...],
+  <span class="key">"pageNumber"</span>: <span class="num">1</span>,
+  <span class="key">"pageSize"</span>: <span class="num">10</span>,
+  <span class="key">"totalCount"</span>: <span class="num">47</span>,
+  <span class="key">"totalPages"</span>: <span class="num">5</span>
+}</pre>
+  </div>
+
+  <div class="subsection" id="error-handling">
+    <h3>Error Handling</h3>
+    <p>The API returns consistent error shapes:</p>
+    <pre>{
+  <span class="key">"success"</span>: <span class="kw">false</span>,
+  <span class="key">"message"</span>: <span class="str">"Validation failed"</span>,
+  <span class="key">"errors"</span>: [<span class="str">"Email is required"</span>, <span class="str">"Password must be at least 8 characters"</span>]
+}</pre>
+    <table>
+      <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>200</code></td><td>Success</td></tr>
+        <tr><td><code>400</code></td><td>Bad request / validation error</td></tr>
+        <tr><td><code>401</code></td><td>Unauthorized (missing/expired token)</td></tr>
+        <tr><td><code>403</code></td><td>Forbidden (wrong role / insufficient subscription)</td></tr>
+        <tr><td><code>404</code></td><td>Resource not found</td></tr>
+        <tr><td><code>500</code></td><td>Server error</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 1. AUTHENTICATION -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="auth">
+  <h2 class="section-title">1. Authentication</h2>
+  <p>All auth endpoints use the base path <code class="inline-code">/api/auth</code>.</p>
+
+  <!-- Register -->
+  <div class="subsection" id="auth-register">
+    <h3>Register</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A new family wants to join CareConnect to find a caregiver. They fill out the registration form with their personal details (name, email, phone), location, languages spoken, and household information (number of dependents, pets, smoking policy, caregiver gender preference). After submission, the system sends a one-time password (OTP) to their email address for verification.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/register/family</span>
+        <span class="endpoint-desc">Register as a Family</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"email"</span>: <span class="str">"family@example.com"</span>,
+  <span class="key">"password"</span>: <span class="str">"SecurePass123!"</span>,
+  <span class="key">"confirmPassword"</span>: <span class="str">"SecurePass123!"</span>,
+  <span class="key">"firstName"</span>: <span class="str">"Kwame"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"Mensah"</span>,
+  <span class="key">"phoneNumber"</span>: <span class="str">"+233201234567"</span>,
+  <span class="key">"initialRole"</span>: <span class="str">"Family"</span>,
+  <span class="key">"region"</span>: <span class="str">"Greater Accra"</span>,
+  <span class="key">"city"</span>: <span class="str">"Accra"</span>,
+  <span class="key">"languages"</span>: [<span class="str">"English"</span>, <span class="str">"Twi"</span>],
+  <span class="cmt">// Family-specific fields</span>
+  <span class="key">"numberOfChildren"</span>: <span class="num">2</span>,
+  <span class="key">"householdSize"</span>: <span class="num">4</span>
+}</pre>
+        <p>Returns <code class="inline-code">otpReferenceId</code> for the OTP verification step.</p>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A caregiver wants to join CareConnect to find work with families. They fill out the registration form with personal details, demographics (gender, date of birth, nationality), education background, health information, and skills (swimming, driving, first aid). The system sends an OTP to their email for verification.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/register/caregiver</span>
+        <span class="endpoint-desc">Register as a Caregiver</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"email"</span>: <span class="str">"caregiver@example.com"</span>,
+  <span class="key">"password"</span>: <span class="str">"SecurePass123!"</span>,
+  <span class="key">"confirmPassword"</span>: <span class="str">"SecurePass123!"</span>,
+  <span class="key">"firstName"</span>: <span class="str">"Ama"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"Asante"</span>,
+  <span class="key">"phoneNumber"</span>: <span class="str">"+233551234567"</span>,
+  <span class="key">"initialRole"</span>: <span class="str">"Caregiver"</span>,
+  <span class="cmt">// Caregiver-specific fields</span>
+  <span class="key">"gender"</span>: <span class="str">"Female"</span>,
+  <span class="key">"dateOfBirth"</span>: <span class="str">"1998-05-12"</span>,
+  <span class="key">"nationality"</span>: <span class="str">"Ghanaian"</span>,
+  <span class="key">"skills"</span>: [<span class="str">"Childcare"</span>, <span class="str">"Cooking"</span>]
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- OTP -->
+  <div class="subsection" id="auth-otp">
+    <h3>Verify OTP</h3>
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> After registering, the user checks their email for the OTP code. They enter it to verify their email address and complete the registration. The otpReferenceId was returned from the registration step.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/verify-otp</span>
+        <span class="endpoint-desc">Verify email with OTP code</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"otpReferenceId"</span>: <span class="str">"ref_abc123"</span>,
+  <span class="key">"otpCode"</span>: <span class="str">"482910"</span>
+}</pre>
+        <div class="info-box note">
+          <strong>Note:</strong> The OTP is sent to the user's email after registration. The <code class="inline-code">otpReferenceId</code> is returned from the register endpoint.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login -->
+  <div class="subsection" id="auth-login">
+    <h3>Login</h3>
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A registered user returns to the platform and enters their email and password. The API returns a JWT access token and refresh token. If the user has multiple roles (e.g., they're both a Family and Caregiver), the API returns a role selection prompt instead.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/login</span>
+        <span class="endpoint-desc">Authenticate and receive JWT</span>
+      </div>
+      <div class="endpoint-body">
+        <p><strong>Request:</strong></p>
+        <pre>{
+  <span class="key">"email"</span>: <span class="str">"family@example.com"</span>,
+  <span class="key">"password"</span>: <span class="str">"SecurePass123!"</span>
+}</pre>
+        <p><strong>Response:</strong></p>
+        <pre>{
+  <span class="key">"success"</span>: <span class="kw">true</span>,
+  <span class="key">"token"</span>: <span class="str">"eyJhbGciOiJIUzI1NiIs..."</span>,
+  <span class="key">"refreshToken"</span>: <span class="str">"d4f8a2b1-..."</span>,
+  <span class="key">"expiration"</span>: <span class="str">"2026-04-04T23:59:59Z"</span>,
+  <span class="key">"user"</span>: {
+    <span class="key">"id"</span>: <span class="str">"usr_123"</span>,
+    <span class="key">"email"</span>: <span class="str">"family@example.com"</span>,
+    <span class="key">"firstName"</span>: <span class="str">"Kwame"</span>,
+    <span class="key">"lastName"</span>: <span class="str">"Mensah"</span>,
+    <span class="key">"roles"</span>: [<span class="str">"Family"</span>],
+    <span class="key">"activeRole"</span>: <span class="str">"Family"</span>
+  }
+}</pre>
+        <div class="info-box tip">
+          <strong>Tip:</strong> Store the <code class="inline-code">token</code> and <code class="inline-code">refreshToken</code> securely. Include the token in the <code class="inline-code">Authorization: Bearer &lt;token&gt;</code> header for all authenticated requests.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Select Role -->
+  <div class="subsection" id="auth-roles">
+    <h3>Select Role</h3>
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The user has multiple roles and needs to choose which one to use for this session. This only applies to users who registered with more than one role.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/select-role</span>
+        <span class="endpoint-desc">Switch active role (multi-role users)</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"userId"</span>: <span class="str">"usr_123"</span>,
+  <span class="key">"selectedRole"</span>: <span class="str">"Caregiver"</span>
+}</pre>
+        <p>Only applicable for users who have both Family and Caregiver roles.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tokens -->
+  <div class="subsection" id="auth-tokens">
+    <h3>Refresh Token</h3>
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The user's JWT access token has expired (typically after 1 hour). The frontend automatically calls this endpoint with the refresh token to get a new access token without forcing the user to log in again.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/refresh-token</span>
+        <span class="endpoint-desc">Get new JWT using refresh token</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"token"</span>: <span class="str">"eyJhbGciOiJIUzI1NiIs..."</span>,
+  <span class="key">"refreshToken"</span>: <span class="str">"d4f8a2b1-..."</span>
+}</pre>
+        <div class="info-box warning">
+          <strong>Important:</strong> Call this before the JWT expires. If the refresh token is also expired, the user must log in again.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password -->
+  <div class="subsection" id="auth-password">
+    <h3>Password Management</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The user forgot their password and clicks 'Forgot Password' on the login page. They enter their email and the system sends a password reset link.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/forgot-password</span>
+        <span class="endpoint-desc">Request password reset email</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{ <span class="key">"email"</span>: <span class="str">"user@example.com"</span> }</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The user clicked the reset link in their email. The frontend extracts the token from the URL and lets the user set a new password.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/reset-password</span>
+        <span class="endpoint-desc">Reset password with token from email</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"email"</span>: <span class="str">"user@example.com"</span>,
+  <span class="key">"token"</span>: <span class="str">"reset_token_from_email"</span>,
+  <span class="key">"newPassword"</span>: <span class="str">"NewSecurePass456!"</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A logged-in user wants to change their password from their account settings page. They must provide their current password for security.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/auth/change-password</span>
+        <span class="endpoint-desc">Change password (logged-in user)</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"currentPassword"</span>: <span class="str">"OldPass123!"</span>,
+  <span class="key">"newPassword"</span>: <span class="str">"NewPass456!"</span>
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Flow -->
+  <div class="subsection" id="auth-flow">
+    <h3>Registration &amp; Login Flow</h3>
+    <div class="flow-diagram">
+      <div class="flow-step">
+        <div class="flow-box action">Register<br><small>POST /register/*</small></div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-box pending">OTP Sent<br><small>Check email</small></div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-box action">Verify OTP<br><small>POST /verify-otp</small></div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-box success">Email Verified</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-box action">Login<br><small>POST /login</small></div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-box success">JWT Token<br><small>Store securely</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 2. PROFILE MANAGEMENT -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="profile">
+  <h2 class="section-title">2. Profile Management</h2>
+  <p>Manage the currently authenticated user's profile. Base path: <code class="inline-code">/api/profile</code>.</p>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> When the user navigates to their profile page or the app loads their dashboard, fetch their complete profile including personal info, role-specific data, and profile image.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/profile/me</span>
+      <span class="endpoint-desc">Get current user's profile</span>
+      <span class="badge-auth">Auth</span>
+    </div>
+    <div class="endpoint-body">
+      <p>Returns the full profile including role-specific data (<code class="inline-code">caregiverProfile</code> or <code class="inline-code">familyProfile</code>).</p>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> The user edits their profile -- changing their name, bio, location, languages, or role-specific details (caregiver skills or family household info). Send only the fields being updated.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-put">PUT</span>
+      <span class="endpoint-path">/api/profile/me</span>
+      <span class="endpoint-desc">Update profile</span>
+      <span class="badge-auth">Auth</span>
+    </div>
+    <div class="endpoint-body">
+      <pre>{
+  <span class="key">"firstName"</span>: <span class="str">"Kwame"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"Mensah"</span>,
+  <span class="key">"phoneNumber"</span>: <span class="str">"+233201234567"</span>,
+  <span class="key">"region"</span>: <span class="str">"Greater Accra"</span>,
+  <span class="key">"city"</span>: <span class="str">"East Legon"</span>,
+  <span class="key">"bio"</span>: <span class="str">"Loving family looking for childcare support."</span>,
+  <span class="key">"languages"</span>: [<span class="str">"English"</span>, <span class="str">"Twi"</span>, <span class="str">"Ga"</span>],
+  <span class="key">"familyProfile"</span>: {
+    <span class="key">"numberOfChildren"</span>: <span class="num">3</span>,
+    <span class="key">"householdSize"</span>: <span class="num">5</span>
+  }
+}</pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> The user clicks to upload or change their profile photo. The image is sent as multipart form data (max 5MB, JPEG/PNG/WebP).
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-post">POST</span>
+      <span class="endpoint-path">/api/profile/me/profile-image</span>
+      <span class="endpoint-desc">Upload profile image</span>
+      <span class="badge-auth">Auth</span>
+    </div>
+    <div class="endpoint-body">
+      <p>Send as <code class="inline-code">multipart/form-data</code>. Maximum file size: <strong>5 MB</strong>.</p>
+      <pre><span class="cmt">// JavaScript example</span>
+<span class="kw">const</span> formData = <span class="kw">new</span> FormData();
+formData.append(<span class="str">'file'</span>, fileInput.files[<span class="num">0</span>]);
+
+fetch(<span class="str">'/api/profile/me/profile-image'</span>, {
+  method: <span class="str">'POST'</span>,
+  headers: { <span class="str">'Authorization'</span>: <span class="str">`Bearer ${token}`</span> },
+  body: formData
+});</pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> The user wants to remove their current profile photo.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-delete">DELETE</span>
+      <span class="endpoint-path">/api/profile/me/profile-image</span>
+      <span class="endpoint-desc">Delete profile image</span>
+      <span class="badge-auth">Auth</span>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 3. CAREGIVER PROFILES -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="caregiver">
+  <h2 class="section-title">3. Caregiver Profiles</h2>
+  <p>Public read-only access to caregiver profiles. Base path: <code class="inline-code">/api/caregiver</code>.</p>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> A family is browsing available caregivers. This returns a paginated list of caregiver profiles with basic info for display in search results or cards.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/caregiver</span>
+      <span class="endpoint-desc">List all caregivers (paginated)</span>
+    </div>
+    <div class="endpoint-body">
+      <pre><span class="cmt">// Query parameters</span>
+?pageNumber=<span class="num">1</span>&amp;pageSize=<span class="num">10</span></pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> A family clicks on a caregiver card to view their full profile -- personal details, skills, qualifications, ratings, and verification status.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/caregiver/{id}</span>
+      <span class="endpoint-desc">Get caregiver by ID</span>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 4. FAMILY PROFILES -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="family">
+  <h2 class="section-title">4. Family Profiles</h2>
+  <p>Public read-only access to family profiles. Base path: <code class="inline-code">/api/family</code>.</p>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> A caregiver is browsing families to see potential employers. Returns paginated family profiles.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/family</span>
+      <span class="endpoint-desc">List all families (paginated)</span>
+    </div>
+    <div class="endpoint-body">
+      <pre><span class="cmt">// Query parameters</span>
+?pageNumber=<span class="num">1</span>&amp;pageSize=<span class="num">10</span></pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> A caregiver clicks on a family to view their full profile -- household details, requirements, ratings.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/family/{id}</span>
+      <span class="endpoint-desc">Get family by ID</span>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 5. SERVICE APPLICATIONS -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="service-app">
+  <h2 class="section-title">5. Service Applications</h2>
+  <p>Caregivers create service applications to describe what they offer. Base path: <code class="inline-code">/api/ServiceApplication</code>.</p>
+
+  <div class="info-box note">
+    <strong>What is a Service Application?</strong> A caregiver's "profile" of services they can provide, including their preferred regions, salary expectations, and form-specific data based on the service types they select.
+  </div>
+
+  <div class="subsection" id="service-app-endpoints">
+    <h3>Endpoints</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> After registering, a caregiver creates their service application to describe what services they offer (childcare, senior care, etc.), their preferred regions, salary expectations, and availability. This makes them visible to families searching for caregivers.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/ServiceApplication</span>
+        <span class="endpoint-desc">Create service application</span>
+        <span class="badge-auth">Auth (Caregiver)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"serviceTypeIds"</span>: [<span class="num">1</span>, <span class="num">3</span>],
+  <span class="key">"preferredRegions"</span>: [<span class="str">"Greater Accra"</span>, <span class="str">"Ashanti"</span>],
+  <span class="key">"isOpenToRelocation"</span>: <span class="kw">true</span>,
+  <span class="key">"expectedSalaryMin"</span>: <span class="num">500</span>,
+  <span class="key">"expectedSalaryMax"</span>: <span class="num">1200</span>,
+  <span class="key">"availableFrom"</span>: <span class="str">"2026-05-01"</span>,
+  <span class="cmt">// Form-specific data varies by service type</span>
+  <span class="key">"childcareData"</span>: {
+    <span class="key">"ageGroupsExperience"</span>: [<span class="str">"Infant"</span>, <span class="str">"Toddler"</span>],
+    <span class="key">"yearsOfExperience"</span>: <span class="num">3</span>
+  }
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The caregiver navigates to their 'My Application' page to see their current service application status and details.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/ServiceApplication</span>
+        <span class="endpoint-desc">Get my service application</span>
+        <span class="badge-auth">Auth (Caregiver)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The caregiver wants to update their service offerings -- add new service types, change salary expectations, update availability.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-put">PUT</span>
+        <span class="endpoint-path">/api/ServiceApplication/{id}</span>
+        <span class="endpoint-desc">Update service application</span>
+        <span class="badge-auth">Auth (Caregiver)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The caregiver wants to temporarily hide their application from families (e.g., they're already engaged) or make it visible again. Use the open endpoint to become visible and the close endpoint to hide.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/ServiceApplication/open</span>
+        <span class="endpoint-desc">Open application (visible to families)</span>
+        <span class="badge-auth">Auth (Caregiver)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The caregiver wants to temporarily hide their application from families (e.g., they're already engaged) or make it visible again. Use the close endpoint to become hidden from search results.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/ServiceApplication/close</span>
+        <span class="endpoint-desc">Close application (hidden from search)</span>
+        <span class="badge-auth">Auth (Caregiver)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Anyone (including non-logged-in users) can search for caregiver applications by service type, region, salary range, etc.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/ServiceApplication/search</span>
+        <span class="endpoint-desc">Search caregiver applications (public)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre><span class="cmt">// Query parameters</span>
+?serviceTypeId=<span class="num">1</span>&amp;region=<span class="str">Greater Accra</span>&amp;salaryMin=<span class="num">400</span>&amp;salaryMax=<span class="num">1000</span>&amp;pageNumber=<span class="num">1</span>&amp;pageSize=<span class="num">10</span></pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> When a caregiver selects service types, the frontend needs to know which qualification forms to display (childcare form, senior care form, etc.).
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/ServiceApplication/required-forms</span>
+        <span class="endpoint-desc">Get forms needed for selected service types</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{ <span class="key">"serviceTypeIds"</span>: [<span class="num">1</span>, <span class="num">3</span>] }</pre>
+        <p>Returns which form sections (childcare data, education data, etc.) are required for the chosen service types.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 6. SERVICE REQUESTS -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="service-req">
+  <h2 class="section-title">6. Service Requests</h2>
+  <p>Families create service requests describing what kind of caregiver they need. Base path: <code class="inline-code">/api/ServiceRequest</code>.</p>
+
+  <div class="subsection" id="service-req-endpoints">
+    <h3>Endpoints</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A family wants to post a job listing describing what kind of caregiver they need. They specify the service type, requirements, schedule, location, and salary range. The request is created as a draft.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/ServiceRequest</span>
+        <span class="endpoint-desc">Create a service request</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"serviceTypeId"</span>: <span class="num">1</span>,
+  <span class="key">"title"</span>: <span class="str">"Looking for a nanny for two toddlers"</span>,
+  <span class="key">"description"</span>: <span class="str">"We need an experienced nanny..."</span>,
+  <span class="cmt">// Form-specific data based on service type</span>
+  <span class="key">"childcareData"</span>: {
+    <span class="key">"numberOfChildren"</span>: <span class="num">2</span>,
+    <span class="key">"ageGroups"</span>: [<span class="str">"Toddler"</span>],
+    <span class="key">"specialNeeds"</span>: <span class="kw">false</span>
+  }
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A family views all their service requests -- drafts, active postings, matched, and cancelled.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/ServiceRequest/my-requests</span>
+        <span class="endpoint-desc">Get my service requests</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A family edits a draft or active service request to change requirements.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-put">PUT</span>
+        <span class="endpoint-path">/api/ServiceRequest/{id}</span>
+        <span class="endpoint-desc">Update service request</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The family is satisfied with their draft and publishes it so caregivers can see it and apply.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/ServiceRequest/{id}/publish</span>
+        <span class="endpoint-desc">Publish a draft request</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The family no longer needs a caregiver for this request and cancels it.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/ServiceRequest/{id}/cancel</span>
+        <span class="endpoint-desc">Cancel a request</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Anyone can search active service requests to find job opportunities. Caregivers use this to discover families looking for help.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/ServiceRequest/search</span>
+        <span class="endpoint-desc">Search service requests (public)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre><span class="cmt">// Query parameters</span>
+?serviceTypeId=<span class="num">1</span>&amp;region=<span class="str">Greater Accra</span>&amp;pageNumber=<span class="num">1</span>&amp;pageSize=<span class="num">10</span></pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The frontend needs the list of all service types (Au Pair, Nanny, Senior Care, etc.) to populate dropdown menus.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/ServiceRequest/service-types</span>
+        <span class="endpoint-desc">Get all service types (public)</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Returns the list of available service types (e.g., Childcare, Elderly Care, Tutoring, etc.).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 7. SMART MATCHING & SEARCH -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="search">
+  <h2 class="section-title">7. Smart Matching &amp; Search</h2>
+  <p>The platform's matching engine helps families find ideal caregivers and vice versa. Base path: <code class="inline-code">/api/Search</code>.</p>
+
+  <div class="subsection" id="search-endpoints">
+    <h3>Matching Endpoints</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A family published a service request and wants to see which caregivers are the best match. The algorithm scores caregivers based on skills, location, availability, salary expectations, and other criteria.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/Search/service-requests/{requestId}/matching-caregivers</span>
+        <span class="endpoint-desc">Find caregivers matching a request</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <pre><span class="cmt">// Query parameters</span>
+?maxResults=<span class="num">20</span>&amp;minScore=<span class="num">30</span></pre>
+        <p>Returns caregivers ranked by match score (0-100). Filter with <code class="inline-code">minScore</code> to exclude low-quality matches.</p>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A caregiver wants to find service requests that match their skills and preferences.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/Search/caregivers/{profileId}/matching-requests</span>
+        <span class="endpoint-desc">Find requests matching a caregiver</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Show the match score breakdown between a specific caregiver and service request -- useful for profile detail pages.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/Search/match/{requestId}/{caregiverId}</span>
+        <span class="endpoint-desc">Get specific match score</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Returns the detailed match breakdown between a specific request and caregiver.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection" id="search-favorites">
+    <h3>Favorites</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A family or caregiver found an interesting profile and wants to save it for later.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/Search/users/{userId}/favorites</span>
+        <span class="endpoint-desc">Add to favorites</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"targetUserId"</span>: <span class="str">"usr_456"</span>,
+  <span class="key">"targetUserType"</span>: <span class="str">"Caregiver"</span>,
+  <span class="key">"notes"</span>: <span class="str">"Great match for our childcare needs"</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The user navigates to their 'Saved/Favorites' page.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/Search/users/{userId}/favorites</span>
+        <span class="endpoint-desc">Get favorites list</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <pre><span class="cmt">// Query parameter</span>
+?userType=<span class="str">Family</span></pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> When displaying a profile card, show a filled/unfilled heart icon based on whether the user has favorited this profile.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/Search/users/{userId}/favorites/{targetUserId}/check</span>
+        <span class="endpoint-desc">Check if user is favorited</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The user unfavorites a profile.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-delete">DELETE</span>
+        <span class="endpoint-path">/api/Search/users/{userId}/favorites/{targetUserId}</span>
+        <span class="endpoint-desc">Remove from favorites</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 8. CAREGIVER APPLICATIONS -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="applications">
+  <h2 class="section-title">8. Caregiver Applications</h2>
+  <p>Caregivers apply to family service requests. Families review and respond. Base path: <code class="inline-code">/api/applications</code>.</p>
+
+  <div class="subsection" id="applications-caregiver">
+    <h3>Caregiver Side</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A caregiver found a family's service request they're interested in and submits an application with a cover message explaining why they're a good fit.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/applications</span>
+        <span class="endpoint-desc">Submit application to a family</span>
+        <span class="badge-auth">Auth (Caregiver)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"familyId"</span>: <span class="str">"family_123"</span>,
+  <span class="key">"serviceRequestId"</span>: <span class="str">"req_456"</span>,
+  <span class="key">"coverMessage"</span>: <span class="str">"I have 5 years of experience caring for toddlers..."</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The caregiver navigates to 'My Applications' to track the status of all their applications (pending, viewed, shortlisted, accepted, rejected).
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/applications/my-applications</span>
+        <span class="endpoint-desc">View my submitted applications</span>
+        <span class="badge-auth">Auth (Caregiver)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The caregiver no longer wants to work with this family and withdraws their application.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/applications/{applicationId}/withdraw</span>
+        <span class="endpoint-desc">Withdraw an application</span>
+        <span class="badge-auth">Auth (Caregiver)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Before showing the 'Apply' button on a family's profile, check if the caregiver has already applied.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/applications/check/{familyId}</span>
+        <span class="endpoint-desc">Check if already applied to this family</span>
+        <span class="badge-auth">Auth (Caregiver)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Dashboard widget showing the caregiver's application statistics -- total sent, pending, accepted, rejected.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/applications/my-stats</span>
+        <span class="endpoint-desc">Get my application statistics</span>
+        <span class="badge-auth">Auth (Caregiver)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection" id="applications-family">
+    <h3>Family Side</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A family navigates to their inbox to see all applications they've received from caregivers.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/applications/received</span>
+        <span class="endpoint-desc">View received applications</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> When a family opens an application for the first time, automatically mark it as viewed so the caregiver knows.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/applications/{applicationId}/view</span>
+        <span class="endpoint-desc">Mark application as viewed</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The family reviews an application and decides to accept, reject, or shortlist the caregiver. Accepting opens the door to creating an engagement.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/applications/{applicationId}/respond</span>
+        <span class="endpoint-desc">Accept, Reject, or Shortlist</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"action"</span>: <span class="str">"Accept"</span>,  <span class="cmt">// "Accept" | "Reject" | "Shortlist"</span>
+  <span class="key">"responseMessage"</span>: <span class="str">"We'd love to have you join our family!"</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Dashboard widget for families showing application statistics -- total received, unread, shortlisted.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/applications/received-stats</span>
+        <span class="endpoint-desc">Get received application statistics</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application & Hiring Flow -->
+  <div class="subsection" id="applications-flow">
+    <h3>Application &amp; Hiring Flow</h3>
+    <div class="flow-diagram">
+      <div class="flow-step"><div class="flow-box action">Family Posts<br><small>Service Request</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box action">Caregiver<br><small>Applies</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box pending">Family<br><small>Reviews</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box success">Accept /<br><small>Shortlist</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box action">Create<br><small>Engagement</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box success">Caregiver<br><small>Accepts Offer</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 9. SUBSCRIPTIONS -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="subscriptions">
+  <h2 class="section-title">9. Subscriptions</h2>
+  <p>Families must have an active subscription to send messages. Base path: <code class="inline-code">/api/subscription</code>.</p>
+
+  <div class="subsection" id="subscriptions-endpoints">
+    <h3>Endpoints</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Display the subscription plans page showing Free, Basic, and Premium tiers with their features and pricing.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/subscription/plans</span>
+        <span class="endpoint-desc">Get available plans (public)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> On login or dashboard load, check if the family has an active subscription and what features/usage they have.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/subscription/status</span>
+        <span class="endpoint-desc">Check subscription status</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The family selects a plan and clicks 'Subscribe'. For free plans, it activates immediately. For paid plans, the API returns a Paystack checkout URL -- redirect the user there.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/subscription/subscribe</span>
+        <span class="endpoint-desc">Subscribe to a plan</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"planId"</span>: <span class="str">"plan_premium"</span>,
+  <span class="key">"paymentMethod"</span>: <span class="str">"paystack"</span>,
+  <span class="key">"autoRenew"</span>: <span class="kw">true</span>
+}</pre>
+        <div class="info-box note">
+          <strong>Free plans</strong> activate immediately. <strong>Paid plans</strong> return a <code class="inline-code">paymentUrl</code> -- redirect the user to Paystack to complete payment.
+        </div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> After Paystack processes the payment and redirects back to the app, verify the payment with the backend to activate the subscription.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/subscription/verify-payment</span>
+        <span class="endpoint-desc">Verify Paystack payment</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"reference"</span>: <span class="str">"GH-SUB-abc123"</span>,
+  <span class="key">"provider"</span>: <span class="str">"paystack"</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Before showing the 'Message' button or 'View Contact' button, check if the family's subscription allows that action.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/subscription/can-perform/SendMessage</span>
+        <span class="endpoint-desc">Check if user can send messages</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Show the family how many messages they've sent this month, how many profile views they've used, and what's remaining.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/subscription/usage</span>
+        <span class="endpoint-desc">View subscription usage</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The family wants to cancel their subscription from their account settings.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/subscription/cancel</span>
+        <span class="endpoint-desc">Cancel subscription</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{ <span class="key">"reason"</span>: <span class="str">"No longer needed"</span> }</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Show the family a list of their past subscriptions with dates and amounts.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/subscription/history</span>
+        <span class="endpoint-desc">Subscription history</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subscription Flow -->
+  <div class="subsection" id="subscriptions-flow">
+    <h3>Subscription &amp; Messaging Flow</h3>
+    <div class="flow-diagram">
+      <div class="flow-step"><div class="flow-box action">Browse Plans<br><small>GET /plans</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box action">Subscribe<br><small>POST /subscribe</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box pending">Paystack<br><small>Payment Page</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box system">Callback<br><small>/payment/callback</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box action">Verify<br><small>POST /verify-payment</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box success">Active!<br><small>Can message</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 10. MESSAGING -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="messaging">
+  <h2 class="section-title">10. Messaging</h2>
+  <p>Real-time messaging between families and caregivers. Base path: <code class="inline-code">/api/messages</code>.</p>
+
+  <div class="info-box warning">
+    <strong>Subscription Required:</strong> Families must have an active subscription to send messages. If not subscribed, the API returns <code class="inline-code">400: "Please upgrade your subscription to send messages."</code>. Caregivers can always reply.
+  </div>
+
+  <div class="subsection" id="messaging-endpoints">
+    <h3>Endpoints</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A family wants to contact a caregiver -- either from their profile or after accepting their application. This creates a new conversation with an initial message.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/messages/conversations</span>
+        <span class="endpoint-desc">Start a new conversation</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"recipientId"</span>: <span class="str">"usr_456"</span>,
+  <span class="key">"message"</span>: <span class="str">"Hi! I saw your profile and I'm interested."</span>,
+  <span class="key">"applicationId"</span>: <span class="str">"app_789"</span>  <span class="cmt">// optional - links conversation to an application</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The user opens their messages inbox. Shows all conversations with the other party's name, last message preview, and unread count.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/messages/conversations</span>
+        <span class="endpoint-desc">List all conversations</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The user clicks on a conversation to view the full message thread.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/messages/conversations/{id}</span>
+        <span class="endpoint-desc">Get conversation with messages</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The user types a message and hits send within an open conversation.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/messages/conversations/{id}/messages</span>
+        <span class="endpoint-desc">Send a message</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"content"</span>: <span class="str">"That sounds great! When can we meet?"</span>,
+  <span class="key">"type"</span>: <span class="str">"Text"</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> When the user opens a conversation, automatically mark all unread messages as read.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/messages/conversations/{id}/read</span>
+        <span class="endpoint-desc">Mark conversation as read</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Show a badge on the messages icon in the navigation bar with the total unread message count.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/messages/unread-count</span>
+        <span class="endpoint-desc">Get total unread message count</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Before showing a 'Contact' button on a profile, check if the current user is allowed to message this person.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/messages/can-message/{recipientId}</span>
+        <span class="endpoint-desc">Check if you can message this user</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Use this before showing a "Send Message" button. Returns whether the current user has permission to message the recipient.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 11. ENGAGEMENTS -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="engagements">
+  <h2 class="section-title">11. Engagements</h2>
+  <p>Formal hiring relationships between families and caregivers. Base path: <code class="inline-code">/api/engagements</code>.</p>
+
+  <div class="subsection" id="engagements-endpoints">
+    <h3>Endpoints</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A family has accepted a caregiver's application and now wants to formally offer them work. They specify the start date, salary, payment frequency, and any notes about the position.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/engagements</span>
+        <span class="endpoint-desc">Create engagement offer</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"applicationId"</span>: <span class="str">"app_789"</span>,
+  <span class="key">"startDate"</span>: <span class="str">"2026-05-01"</span>,
+  <span class="key">"expectedEndDate"</span>: <span class="str">"2026-12-31"</span>,  <span class="cmt">// optional</span>
+  <span class="key">"salaryAmount"</span>: <span class="num">800</span>,
+  <span class="key">"paymentFrequency"</span>: <span class="str">"Monthly"</span>,
+  <span class="key">"offerNotes"</span>: <span class="str">"We'd love you to start on the 1st."</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A caregiver received an engagement offer and decides to accept or decline. When accepting, they must choose how they want to be paid: directly by the family, or through the platform (which provides SSNIT, insurance, and payment protection).
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/engagements/{id}/respond</span>
+        <span class="endpoint-desc">Caregiver responds to offer</span>
+        <span class="badge-auth">Auth (Caregiver)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"accept"</span>: <span class="kw">true</span>,
+  <span class="key">"paymentPreference"</span>: <span class="num">1</span>,  <span class="cmt">// 0 = Direct, 1 = PlatformManaged</span>
+  <span class="key">"declineReason"</span>: <span class="kw">null</span>
+}</pre>
+        <div class="info-box note">
+          <strong>Payment Preference:</strong>
+          <code class="inline-code">0 (Direct)</code> -- family pays the caregiver directly, no platform involvement.
+          <code class="inline-code">1 (PlatformManaged)</code> -- salary goes through the platform with deductions (SSNIT, insurance) and payout to caregiver.
+        </div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The user views their engagement dashboard showing all engagements organized by status (Active, Pending, Completed).
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/engagements</span>
+        <span class="endpoint-desc">List engagements</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <pre><span class="cmt">// Query parameter</span>
+?status=<span class="str">Active</span>  <span class="cmt">// Active | Pending | Completed</span></pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Quick check to see if the caregiver is currently engaged with a family.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/engagements/active</span>
+        <span class="endpoint-desc">Get current active engagement</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Either the family or caregiver decides to end the working relationship. Both must provide a reason. After ending, both parties can rate each other.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/engagements/{id}/end</span>
+        <span class="endpoint-desc">End an engagement</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{ <span class="key">"reason"</span>: <span class="str">"Contract period completed"</span> }</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Engagement Flow -->
+  <div class="subsection" id="engagements-flow">
+    <h3>Engagement &amp; Payment Flow</h3>
+    <div class="flow-diagram">
+      <div class="flow-step"><div class="flow-box action">Family<br><small>Creates Offer</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box pending">Pending<br><small>Offer</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box action">Caregiver<br><small>Accepts</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box success">Active<br><small>Engagement</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box system">Platform<br><small>Payments</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box pending">End<br><small>Engagement</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box success">Rate &amp;<br><small>Review</small></div></div>
+    </div>
+    <div class="info-box tip" style="margin-top: 16px;">
+      <strong>If PlatformManaged:</strong> After the caregiver accepts, they must complete payment onboarding (Section 12) before the family can initiate salary payments.
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 12. PAYMENTS -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="payments">
+  <h2 class="section-title">12. Payments</h2>
+  <p>Platform-managed salary payments for engagements. Base path: <code class="inline-code">/api/payments</code>.</p>
+
+  <div class="subsection" id="payments-endpoints">
+    <h3>Endpoints</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Before displaying salary breakdowns, fetch the current platform fee, SSNIT, and insurance percentages. These rates are configurable and may change -- never hardcode them.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/payments/rates</span>
+        <span class="endpoint-desc">Get platform fee rates (public)</span>
+      </div>
+      <div class="endpoint-body">
+        <p><strong>Response:</strong></p>
+        <pre>{
+  <span class="key">"platformFeePercentage"</span>: <span class="num">10</span>,
+  <span class="key">"ssnitPercentage"</span>: <span class="num">5.5</span>,
+  <span class="key">"insurancePercentage"</span>: <span class="num">2.5</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> A caregiver who chose 'Platform-Managed' payment needs to register their banking/mobile money details so they can receive salary payments. This is their onboarding form after accepting an engagement.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/payments/profile</span>
+        <span class="endpoint-desc">Caregiver payment onboarding</span>
+        <span class="badge-auth">Auth (Caregiver)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"preferredPayoutMethod"</span>: <span class="str">"MobileMoney"</span>,
+  <span class="key">"mobileMoneyNumber"</span>: <span class="str">"0551234567"</span>,
+  <span class="key">"mobileMoneyNetwork"</span>: <span class="str">"MTN"</span>,
+  <span class="cmt">// OR for bank transfer:</span>
+  <span class="cmt">// "preferredPayoutMethod": "BankTransfer",</span>
+  <span class="cmt">// "bankCode": "GH280100",</span>
+  <span class="cmt">// "accountNumber": "1234567890",</span>
+  <span class="key">"ghanaCardNumber"</span>: <span class="str">"GHA-XXXXXXXXX-X"</span>,
+  <span class="key">"ssnitNumber"</span>: <span class="str">"A12345678"</span>,  <span class="cmt">// optional</span>
+  <span class="key">"tinNumber"</span>: <span class="str">"C0012345678"</span>,  <span class="cmt">// optional</span>
+  <span class="key">"nextOfKinName"</span>: <span class="str">"Kofi Asante"</span>,
+  <span class="key">"nextOfKinPhone"</span>: <span class="str">"+233201234567"</span>,
+  <span class="key">"nextOfKinRelationship"</span>: <span class="str">"Brother"</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Before the caregiver submits their bank or MoMo details, verify the account name with Paystack to prevent payment errors.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/payments/resolve-account</span>
+        <span class="endpoint-desc">Verify bank/MoMo account</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <pre><span class="cmt">// For Mobile Money</span>
+{ <span class="key">"accountType"</span>: <span class="str">"MobileMoney"</span>, <span class="key">"mobileNumber"</span>: <span class="str">"0551234567"</span> }
+
+<span class="cmt">// For Bank</span>
+{ <span class="key">"accountType"</span>: <span class="str">"Bank"</span>, <span class="key">"bankCode"</span>: <span class="str">"GH280100"</span>, <span class="key">"accountNumber"</span>: <span class="str">"1234567890"</span> }</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Populate the bank dropdown in the payment onboarding form.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/payments/banks</span>
+        <span class="endpoint-desc">List supported banks (public)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Populate the mobile money provider dropdown (MTN MoMo, Telecel Cash, AirtelTigo Money).
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/payments/mobile-money-providers</span>
+        <span class="endpoint-desc">List MoMo providers (public)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The family views the payment dashboard for an engagement -- showing the caregiver's salary, next due payment, and payment history.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/payments/engage/{engagementId}/summary</span>
+        <span class="endpoint-desc">Get payment summary for engagement</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The family clicks 'Pay Now' for a scheduled payment. The API creates a Paystack transaction and returns a checkout URL. Redirect the family to Paystack to complete payment.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/payments/engage/initiate</span>
+        <span class="endpoint-desc">Initiate salary payment</span>
+        <span class="badge-auth">Auth (Family)</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{ <span class="key">"engagementPaymentId"</span>: <span class="str">"pay_123"</span> }</pre>
+        <p>Returns <code class="inline-code">authorizationUrl</code> -- redirect the user to Paystack to complete payment.</p>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> After Paystack redirects back, verify the payment was successful. The backend records the payment and queues the caregiver's disbursement.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/payments/verify/{reference}</span>
+        <span class="endpoint-desc">Verify payment after Paystack callback</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> View all past payments for an engagement with their statuses.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/payments/engage/{engagementId}/history</span>
+        <span class="endpoint-desc">Payment history for an engagement</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Breakdown -->
+  <div class="subsection" id="payments-breakdown">
+    <h3>Payment Breakdown Example</h3>
+    <p>For a caregiver with a monthly salary of GHS 800:</p>
+
+    <div class="payment-breakdown">
+      <h4>Family Pays</h4>
+      <div class="payment-row">
+        <span>Caregiver Salary</span>
+        <span>GHS 800.00</span>
+      </div>
+      <div class="payment-row">
+        <span>Platform Fee (10%)</span>
+        <span class="addition">+ GHS 80.00</span>
+      </div>
+      <div class="payment-row total">
+        <span>Total Family Payment</span>
+        <span>GHS 880.00</span>
+      </div>
+    </div>
+
+    <div class="payment-breakdown">
+      <h4>Caregiver Receives</h4>
+      <div class="payment-row">
+        <span>Gross Salary</span>
+        <span>GHS 800.00</span>
+      </div>
+      <div class="payment-row">
+        <span>SSNIT (5.5%)</span>
+        <span class="deduction">- GHS 44.00</span>
+      </div>
+      <div class="payment-row">
+        <span>Insurance (2.5%)</span>
+        <span class="deduction">- GHS 20.00</span>
+      </div>
+      <div class="payment-row total">
+        <span>Net Payout</span>
+        <span>GHS 736.00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Flow -->
+  <div class="subsection" id="payments-flow">
+    <h3>Payment Flow</h3>
+    <div class="flow-diagram">
+      <div class="flow-step"><div class="flow-box system">Caregiver<br><small>Onboards</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box action">Family Views<br><small>Summary</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box action">Initiate<br><small>Payment</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box pending">Paystack<br><small>Checkout</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box system">Verify<br><small>Payment</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box success">Disbursed<br><small>to Caregiver</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 13. RATINGS & REVIEWS -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="ratings">
+  <h2 class="section-title">13. Ratings &amp; Reviews</h2>
+  <p>Rate and review after an engagement ends. Base path: <code class="inline-code">/api/ratings</code>.</p>
+
+  <div class="subsection" id="ratings-endpoints">
+    <h3>Endpoints</h3>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> After an engagement ends, check if the user has any engagements they haven't rated yet. Show a notification banner prompting them to rate.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/ratings/pending</span>
+        <span class="endpoint-desc">Check for engagements you haven't rated</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The user rates the other party from their completed engagement -- choosing 1-5 stars and optionally writing a review comment.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-post">POST</span>
+        <span class="endpoint-path">/api/ratings</span>
+        <span class="endpoint-desc">Submit a rating</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"engagementId"</span>: <span class="str">"eng_123"</span>,
+  <span class="key">"score"</span>: <span class="num">5</span>,  <span class="cmt">// 1-5</span>
+  <span class="key">"comment"</span>: <span class="str">"Wonderful caregiver, highly recommended!"</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> The user wants to update their rating within 30 days of submission.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-put">PUT</span>
+        <span class="endpoint-path">/api/ratings/{ratingId}</span>
+        <span class="endpoint-desc">Edit rating (within 30 days)</span>
+        <span class="badge-auth">Auth</span>
+      </div>
+      <div class="endpoint-body">
+        <pre>{
+  <span class="key">"score"</span>: <span class="num">4</span>,
+  <span class="key">"comment"</span>: <span class="str">"Updated review after further experience."</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Display all ratings on a user's public profile page -- showing reviewer names, scores, comments, and dates.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/ratings/user/{userId}</span>
+        <span class="endpoint-desc">View user's ratings (public)</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="scenario">
+        <strong>Scenario:</strong> Show the average star rating and total count on profile cards in search results. Also provides the star distribution (how many 1-star, 2-star, etc.) for a bar chart on the profile page.
+      </div>
+      <div class="endpoint-header">
+        <span class="method method-get">GET</span>
+        <span class="endpoint-path">/api/ratings/user/{userId}/summary</span>
+        <span class="endpoint-desc">Rating summary (public)</span>
+      </div>
+      <div class="endpoint-body">
+        <p><strong>Response:</strong></p>
+        <pre>{
+  <span class="key">"averageRating"</span>: <span class="num">4.6</span>,
+  <span class="key">"totalRatings"</span>: <span class="num">12</span>,
+  <span class="key">"distribution"</span>: {
+    <span class="key">"5"</span>: <span class="num">8</span>,
+    <span class="key">"4"</span>: <span class="num">2</span>,
+    <span class="key">"3"</span>: <span class="num">1</span>,
+    <span class="key">"2"</span>: <span class="num">1</span>,
+    <span class="key">"1"</span>: <span class="num">0</span>
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rating Flow -->
+  <div class="subsection" id="ratings-flow">
+    <h3>Rating Flow</h3>
+    <div class="flow-diagram">
+      <div class="flow-step"><div class="flow-box system">Engagement<br><small>Ends</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box pending">Pending<br><small>Rating</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box action">Submit<br><small>Rating (1-5)</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box success">Profile<br><small>Updated</small></div></div>
+    </div>
+    <div class="info-box note" style="margin-top: 16px;">
+      <strong>Note:</strong> Ratings can be edited within 30 days of submission. After 30 days, they become permanent.
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 14. VERIFICATION -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="verification">
+  <h2 class="section-title">14. Verification</h2>
+  <p>Identity and phone verification for building trust. Base path: <code class="inline-code">/api/verification</code>.</p>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> Show the user their verification progress -- which items are verified (email, phone, identity, photo, background check) and overall verification level.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/verification/status</span>
+      <span class="endpoint-desc">Check verification status</span>
+      <span class="badge-auth">Auth</span>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> The user uploads an identity document (Ghana Card, passport, etc.) for verification.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-post">POST</span>
+      <span class="endpoint-path">/api/verification/documents</span>
+      <span class="endpoint-desc">Upload verification document</span>
+      <span class="badge-auth">Auth</span>
+    </div>
+    <div class="endpoint-body">
+      <p>Send as <code class="inline-code">multipart/form-data</code>. Accepted documents: Ghana Card, Passport, Driver's License.</p>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> The user checks the status of their uploaded documents (pending, approved, rejected).
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/verification/documents</span>
+      <span class="endpoint-desc">View uploaded documents</span>
+      <span class="badge-auth">Auth</span>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> The user wants to remove a pending or rejected document and reupload.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-delete">DELETE</span>
+      <span class="endpoint-path">/api/verification/documents/{id}</span>
+      <span class="endpoint-desc">Delete pending document</span>
+      <span class="badge-auth">Auth</span>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> The user initiates phone verification from their profile.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-post">POST</span>
+      <span class="endpoint-path">/api/verification/phone/send-code</span>
+      <span class="endpoint-desc">Send phone verification code</span>
+      <span class="badge-auth">Auth</span>
+    </div>
+    <div class="endpoint-body">
+      <pre>{ <span class="key">"phoneNumber"</span>: <span class="str">"+233551234567"</span> }</pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> The user enters the SMS code to complete phone verification.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-post">POST</span>
+      <span class="endpoint-path">/api/verification/phone/verify</span>
+      <span class="endpoint-desc">Verify phone code</span>
+      <span class="badge-auth">Auth</span>
+    </div>
+    <div class="endpoint-body">
+      <pre>{
+  <span class="key">"phoneNumber"</span>: <span class="str">"+233551234567"</span>,
+  <span class="key">"code"</span>: <span class="str">"123456"</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> When viewing another user's profile, show their verification badges.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/verification/users/{userId}/public</span>
+      <span class="endpoint-desc">View public verification badges</span>
+    </div>
+    <div class="endpoint-body">
+      <p>Returns which verifications a user has completed (email, phone, document). Useful for displaying trust badges on profiles.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 15. REFERENCE DATA -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="reference">
+  <h2 class="section-title">15. Reference Data</h2>
+  <p>Static reference data used for dropdowns and forms. All endpoints are public (no auth required).</p>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> Populate region dropdowns (Greater Accra, Ashanti, etc.).
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/region</span>
+      <span class="endpoint-desc">List all regions in Ghana</span>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> After selecting a region, load its districts for the district dropdown.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/district</span>
+      <span class="endpoint-desc">List all districts</span>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> After selecting a region, load its districts for the district dropdown.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/district/region/{regionId}</span>
+      <span class="endpoint-desc">Districts by region</span>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> Populate language selection checkboxes (English, Twi, Ga, Ewe, etc.).
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/language</span>
+      <span class="endpoint-desc">List all supported languages</span>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="scenario">
+      <strong>Scenario:</strong> Load service type options for dropdowns and filters.
+    </div>
+    <div class="endpoint-header">
+      <span class="method method-get">GET</span>
+      <span class="endpoint-path">/api/ServiceRequest/service-types</span>
+      <span class="endpoint-desc">List all service types</span>
+    </div>
+  </div>
+
+  <div class="info-box tip">
+    <strong>Tip:</strong> Cache reference data locally. These values rarely change and can be fetched once at app startup.
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- 16. PAYSTACK CALLBACK -->
+<!-- ════════════════════════════════════════ -->
+<section class="section" id="paystack-callback">
+  <h2 class="section-title">16. Paystack Callback Page</h2>
+  <p>Both subscription payments and engagement salary payments redirect to Paystack. After payment, Paystack redirects back to your app's callback page.</p>
+
+  <div class="subsection">
+    <h3>Callback URL</h3>
+    <pre><span class="str">/payment/callback?reference=xxx</span></pre>
+  </div>
+
+  <div class="subsection">
+    <h3>Detecting Payment Type</h3>
+    <p>The <code class="inline-code">reference</code> query parameter contains a prefix that indicates the payment type:</p>
+    <table>
+      <thead><tr><th>Prefix</th><th>Type</th><th>Verify Endpoint</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>GH-SUB</code></td>
+          <td>Subscription payment</td>
+          <td><code>POST /api/subscription/verify-payment</code></td>
+        </tr>
+        <tr>
+          <td><code>CC-PAY</code></td>
+          <td>Engagement salary payment</td>
+          <td><code>GET /api/payments/verify/{reference}</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="subsection">
+    <h3>Implementation Example</h3>
+    <pre><span class="cmt">// On your /payment/callback page</span>
+<span class="kw">const</span> params = <span class="kw">new</span> URLSearchParams(window.location.search);
+<span class="kw">const</span> reference = params.get(<span class="str">'reference'</span>);
+
+<span class="kw">if</span> (!reference) {
+  showError(<span class="str">'No payment reference found'</span>);
+} <span class="kw">else if</span> (reference.startsWith(<span class="str">'GH-SUB'</span>)) {
+  <span class="cmt">// Subscription payment</span>
+  <span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="str">'/api/subscription/verify-payment'</span>, {
+    method: <span class="str">'POST'</span>,
+    headers: {
+      <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>,
+      <span class="str">'Authorization'</span>: <span class="str">`Bearer ${token}`</span>
+    },
+    body: JSON.stringify({ reference, provider: <span class="str">'paystack'</span> })
+  });
+  <span class="kw">if</span> (res.ok) redirectTo(<span class="str">'/subscription/success'</span>);
+} <span class="kw">else if</span> (reference.startsWith(<span class="str">'CC-PAY'</span>)) {
+  <span class="cmt">// Engagement salary payment</span>
+  <span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="str">`/api/payments/verify/${reference}`</span>, {
+    headers: { <span class="str">'Authorization'</span>: <span class="str">`Bearer ${token}`</span> }
+  });
+  <span class="kw">if</span> (res.ok) redirectTo(<span class="str">'/payments/success'</span>);
+}</pre>
+  </div>
+
+  <div class="subsection">
+    <h3>Callback Flow</h3>
+    <div class="flow-diagram">
+      <div class="flow-step"><div class="flow-box action">User Pays<br><small>on Paystack</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box system">Redirect to<br><small>/payment/callback</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box pending">Detect<br><small>Reference Prefix</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box action">Call Verify<br><small>Endpoint</small></div></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step"><div class="flow-box success">Show<br><small>Success Page</small></div></div>
+    </div>
+  </div>
+</section>
+
+</div><!-- .content -->
+</main>
+
+<script>
+// ── Sidebar toggle (mobile) ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.querySelector('.sidebar-overlay').classList.toggle('open');
+}
+
+// Close sidebar on link click (mobile)
+document.querySelectorAll('.sidebar .nav-links a').forEach(function(link) {
+  link.addEventListener('click', function() {
+    if (window.innerWidth <= 860) {
+      toggleSidebar();
+    }
+  });
+});
+
+// ── Active nav highlight on scroll ──
+(function() {
+  var sections = document.querySelectorAll('.section, .subsection');
+  var navLinks = document.querySelectorAll('.sidebar .nav-links a');
+
+  function onScroll() {
+    var scrollPos = window.scrollY + 80;
+    var current = '';
+
+    sections.forEach(function(section) {
+      if (section.id && section.offsetTop <= scrollPos) {
+        current = section.id;
+      }
+    });
+
+    navLinks.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) {
+        link.classList.add('active');
+        // Auto-open parent details
+        var details = link.closest('details');
+        if (details) details.open = true;
+      }
+    });
+  }
+
+  var ticking = false;
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      window.requestAnimationFrame(function() {
+        onScroll();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+
+  onScroll();
+})();
+</script>
+</body>
+</html>
